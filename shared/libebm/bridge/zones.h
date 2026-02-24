@@ -16,6 +16,8 @@
 #define DEFINED_ZONE_NAME NAMESPACE_AVX512F
 #elif defined(ZONE_cuda)
 #define DEFINED_ZONE_NAME NAMESPACE_CUDA
+#elif defined(ZONE_metal)
+#define DEFINED_ZONE_NAME NAMESPACE_METAL
 #else
 #error ZONE not recognized
 #endif

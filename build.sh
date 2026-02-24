@@ -690,16 +690,17 @@ elif [ "$os_type" = "Darwin" ]; then
       bin_path_unsanitized="$tmp_path_unsanitized/clang/bin/release/mac/default/libebm"
       bin_file="libebm.dylib"
       g_log_file_unsanitized="$obj_path_unsanitized/libebm_release_mac_default_build_log.txt"
-      specific_args="$all_args -DNDEBUG -O3"
-   
+      specific_args="$all_args -DNDEBUG -O3 -DBRIDGE_METAL_32"
+
       g_all_object_files_sanitized=""
       g_compile_out_full=""
 
       make_paths "$obj_path_unsanitized" "$bin_path_unsanitized"
       compile_directory "$cpp_compiler" "$specific_args $unzoned_args" "$src_path_unsanitized/unzoned" "$obj_path_unsanitized" "$is_asm"
       compile_directory "$cpp_compiler" "$specific_args $compute_args" "$src_path_unsanitized/compute/cpu_ebm" "$obj_path_unsanitized" "$is_asm"
+      compile_file "$cpp_compiler" "$specific_args $compute_args -x objective-c++" "$src_path_unsanitized/compute/metal_ebm/metal_32.mm" "$obj_path_unsanitized" "$is_asm"
       compile_directory "$cpp_compiler" "$specific_args $main_args" "$src_path_unsanitized" "$obj_path_unsanitized" "$is_asm"
-      link_file "$cpp_compiler" "-install_name @rpath/$bin_file $link_args $specific_args" "$bin_path_unsanitized" "$bin_file"
+      link_file "$cpp_compiler" "-install_name @rpath/$bin_file $link_args $specific_args -framework Metal -framework Foundation" "$bin_path_unsanitized" "$bin_file"
       printf "%s\n" "$g_compile_out_full"
       printf "%s\n" "$g_compile_out_full" > "$g_log_file_unsanitized"
       copy_bin_files "$bin_path_unsanitized" "$bin_file" "$staging_path_unsanitized"
@@ -765,16 +766,17 @@ elif [ "$os_type" = "Darwin" ]; then
       bin_path_unsanitized="$tmp_path_unsanitized/clang/bin/release/mac/arm/libebm"
       bin_file="libebm_mac_arm.dylib"
       g_log_file_unsanitized="$obj_path_unsanitized/libebm_release_mac_arm_build_log.txt"
-      specific_args="$all_args -target arm64-apple-macos11 -m64 -DNDEBUG -O3"
-   
+      specific_args="$all_args -target arm64-apple-macos11 -m64 -DNDEBUG -O3 -DBRIDGE_METAL_32"
+
       g_all_object_files_sanitized=""
       g_compile_out_full=""
 
       make_paths "$obj_path_unsanitized" "$bin_path_unsanitized"
       compile_directory "$cpp_compiler" "$specific_args $unzoned_args" "$src_path_unsanitized/unzoned" "$obj_path_unsanitized" "$is_asm"
       compile_directory "$cpp_compiler" "$specific_args $compute_args" "$src_path_unsanitized/compute/cpu_ebm" "$obj_path_unsanitized" "$is_asm"
+      compile_file "$cpp_compiler" "$specific_args $compute_args -x objective-c++" "$src_path_unsanitized/compute/metal_ebm/metal_32.mm" "$obj_path_unsanitized" "$is_asm"
       compile_directory "$cpp_compiler" "$specific_args $main_args" "$src_path_unsanitized" "$obj_path_unsanitized" "$is_asm"
-      link_file "$cpp_compiler" "-install_name @rpath/$bin_file $link_args $specific_args" "$bin_path_unsanitized" "$bin_file"
+      link_file "$cpp_compiler" "-install_name @rpath/$bin_file $link_args $specific_args -framework Metal -framework Foundation" "$bin_path_unsanitized" "$bin_file"
       printf "%s\n" "$g_compile_out_full"
       printf "%s\n" "$g_compile_out_full" > "$g_log_file_unsanitized"
       copy_bin_files "$bin_path_unsanitized" "$bin_file" "$staging_path_unsanitized"
@@ -789,7 +791,7 @@ elif [ "$os_type" = "Darwin" ]; then
       bin_path_unsanitized="$tmp_path_unsanitized/clang/bin/debug/mac/arm/libebm"
       bin_file="libebm_mac_arm_debug.dylib"
       g_log_file_unsanitized="$obj_path_unsanitized/libebm_debug_mac_arm_build_log.txt"
-      specific_args="$all_args -target arm64-apple-macos11 -m64 -O1 -fno-optimize-sibling-calls -fno-omit-frame-pointer"
+      specific_args="$all_args -target arm64-apple-macos11 -m64 -O1 -fno-optimize-sibling-calls -fno-omit-frame-pointer -DBRIDGE_METAL_32"
 
       g_all_object_files_sanitized=""
       g_compile_out_full=""
@@ -797,8 +799,9 @@ elif [ "$os_type" = "Darwin" ]; then
       make_paths "$obj_path_unsanitized" "$bin_path_unsanitized"
       compile_directory "$cpp_compiler" "$specific_args $unzoned_args" "$src_path_unsanitized/unzoned" "$obj_path_unsanitized" 0
       compile_directory "$cpp_compiler" "$specific_args $compute_args" "$src_path_unsanitized/compute/cpu_ebm" "$obj_path_unsanitized" 0
+      compile_file "$cpp_compiler" "$specific_args $compute_args -x objective-c++" "$src_path_unsanitized/compute/metal_ebm/metal_32.mm" "$obj_path_unsanitized" 0
       compile_directory "$cpp_compiler" "$specific_args $main_args" "$src_path_unsanitized" "$obj_path_unsanitized" 0
-      link_file "$cpp_compiler" "-install_name @rpath/$bin_file $link_args $specific_args" "$bin_path_unsanitized" "$bin_file"
+      link_file "$cpp_compiler" "-install_name @rpath/$bin_file $link_args $specific_args -framework Metal -framework Foundation" "$bin_path_unsanitized" "$bin_file"
       printf "%s\n" "$g_compile_out_full"
       printf "%s\n" "$g_compile_out_full" > "$g_log_file_unsanitized"
       copy_bin_files "$bin_path_unsanitized" "$bin_file" "$staging_path_unsanitized"

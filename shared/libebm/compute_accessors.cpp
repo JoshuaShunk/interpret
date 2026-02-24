@@ -6,6 +6,10 @@
 
 #include <stddef.h> // size_t, ptrdiff_t
 
+#ifdef BRIDGE_CUDA_32
+#include "cuda_runtime.h"
+#endif // BRIDGE_CUDA_32
+
 #if defined(BRIDGE_AVX512F_32) || defined(BRIDGE_AVX2_32)
 #define INTEL_SIMD
 #endif
@@ -200,6 +204,23 @@ extern ErrorEbm GetObjective(const Config* const pConfig,
    UNUSED(pSIMDObjectiveWrapperOut);
 
    do {
+#ifdef BRIDGE_CUDA_32
+      if(AccelerationFlags_Nvidia & zones) {
+         LOG_0(Trace_Info, "INFO GetObjective checking for CUDA compatibility");
+         EBM_ASSERT(nullptr != pSIMDObjectiveWrapperOut);
+         int deviceCount = 0;
+         cudaError_t cudaError = cudaGetDeviceCount(&deviceCount);
+         if(cudaSuccess == cudaError && 0 < deviceCount) {
+            LOG_0(Trace_Info, "INFO GetObjective creating CUDA Objective");
+            error = CreateObjective_Cuda_32(pConfig, sObjective, sObjectiveEnd, pSIMDObjectiveWrapperOut);
+            if(Error_None != error) {
+               return error;
+            }
+            break;
+         }
+      }
+#endif // BRIDGE_CUDA_32
+
 #ifdef BRIDGE_AVX512F_32
       if(AccelerationFlags_AVX512F & zones) {
          LOG_0(Trace_Info, "INFO GetObjective checking for AVX512F compatibility");
@@ -229,6 +250,21 @@ extern ErrorEbm GetObjective(const Config* const pConfig,
          }
       }
 #endif // BRIDGE_AVX2_32
+
+#ifdef BRIDGE_METAL_32
+      if(AccelerationFlags_Metal & zones) {
+         LOG_0(Trace_Info, "INFO GetObjective checking for Metal compatibility");
+         EBM_ASSERT(nullptr != pSIMDObjectiveWrapperOut);
+         if(IsMetalAvailable()) {
+            LOG_0(Trace_Info, "INFO GetObjective creating Metal Objective");
+            error = CreateObjective_Metal_32(pConfig, sObjective, sObjectiveEnd, pSIMDObjectiveWrapperOut);
+            if(Error_None != error) {
+               return error;
+            }
+            break;
+         }
+      }
+#endif // BRIDGE_METAL_32
 
       LOG_0(Trace_Info, "INFO GetObjective no SIMD option found");
    } while(false);

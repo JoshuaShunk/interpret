@@ -208,6 +208,13 @@ INTERNAL_IMPORT_EXPORT_INCLUDE ErrorEbm CreateObjective_Cuda_32(const Config* co
       const char* const sObjectiveEnd,
       ObjectiveWrapper* const pObjectiveWrapperOut);
 
+INTERNAL_IMPORT_EXPORT_INCLUDE ErrorEbm CreateObjective_Metal_32(const Config* const pConfig,
+      const char* const sObjective,
+      const char* const sObjectiveEnd,
+      ObjectiveWrapper* const pObjectiveWrapperOut);
+
+INTERNAL_IMPORT_EXPORT_INCLUDE BoolEbm IsMetalAvailable();
+
 INTERNAL_IMPORT_EXPORT_INCLUDE ErrorEbm CreateMetric_Cpu_64(
       const Config* const pConfig, const char* const sMetric, const char* const sMetricEnd
       //   MetricWrapper * const pMetricWrapperOut,
